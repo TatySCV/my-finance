@@ -1,10 +1,14 @@
 
-import { Receipt } from 'lucide-react'
+import { Receipt } from "lucide-react";
 
-import Card from '../../../components/ui/Card'
-import TransactionItem from './TransactionItem'
+import Card from "../../../components/ui/Card";
+import TransactionItem from "./TransactionItem";
 
-function TransactionList({ transactions, accounts }) {
+function TransactionList({
+  transactions,
+  accounts,
+  onUpdateStatus,
+}) {
   return (
     <Card
       title="Historial de movimientos"
@@ -17,6 +21,7 @@ function TransactionList({ transactions, accounts }) {
               key={transaction.id}
               transaction={transaction}
               accounts={accounts}
+              onUpdateStatus={onUpdateStatus}
             />
           ))}
         </div>
@@ -34,7 +39,7 @@ function TransactionList({ transactions, accounts }) {
         </div>
       )}
     </Card>
-  )
+  );
 }
 
-export default TransactionList
+export default TransactionList;

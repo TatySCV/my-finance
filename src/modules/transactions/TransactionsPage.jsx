@@ -1,19 +1,21 @@
 
-import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useState } from "react";
+import { Plus } from "lucide-react";
 
-import Card from '../../components/ui/Card'
-import Select from '../../components/ui/Select'
-import Button from '../../components/ui/Button'
+import Card from "../../components/ui/Card";
+import Select from "../../components/ui/Select";
+import Button from "../../components/ui/Button";
 
-import useTransactions from './hooks/useTransactions'
-import TransactionSummary from './components/TransactionSummary'
-import TransactionFilters from './components/TransactionFilters'
-import TransactionList from './components/TransactionList'
-import TransactionModal from './components/TransactionModal'
+import { useFinance } from "../../contexts/FinanceContext";
+
+import useTransactions from "./hooks/useTransactions";
+import TransactionSummary from "./components/TransactionSummary";
+import TransactionFilters from "./components/TransactionFilters";
+import TransactionList from "./components/TransactionList";
+import TransactionModal from "./components/TransactionModal";
 
 function TransactionsPage() {
-  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const {
     period,
@@ -26,31 +28,49 @@ function TransactionsPage() {
     accounts,
     categories,
     addTransaction,
-  } = useTransactions()
+  } = useTransactions();
 
-  const selectedPeriod = `${period.year}-${String(period.month).padStart(2, '0')}`
+  const {
+    updateTransactionStatus,
+    transactionsError,
+  } = useFinance();
+
+  const selectedPeriod = `${period.year}-${String(period.month).padStart(2, "0")}`;
 
   function handlePeriodChange(value) {
-    const [year, month] = value.split('-')
+    const [year, month] = value.split("-");
 
     setPeriod({
       year: Number(year),
       month: Number(month),
-    })
+    });
   }
 
-  function handleCreateTransaction(transaction) {
-    const success = addTransaction(transaction)
+  async function handleCreateTransaction(transaction) {
+    const result = await addTransaction(transaction);
 
-    if (success) {
-      setIsModalOpen(false)
-    }
+    if (!result) return false;
+
+    setIsModalOpen(false);
+    return true;
+  }
+
+  async function handleUpdateTransactionStatus(
+    transactionId,
+    newStatus
+  ) {
+    const updated = await updateTransactionStatus(
+      transactionId,
+      newStatus
+    );
+
+    return Boolean(updated);
   }
 
   const periodOptions = [
-    { value: '2026-11', label: 'Noviembre 2026' },
-    { value: '2026-10', label: 'Octubre 2026' },
-  ]
+    { value: "2026-11", label: "Noviembre 2026" },
+    { value: "2026-10", label: "Octubre 2026" },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -70,7 +90,9 @@ function TransactionsPage() {
             <Select
               name="period"
               value={selectedPeriod}
-              onChange={(event) => handlePeriodChange(event.target.value)}
+              onChange={(event) =>
+                handlePeriodChange(event.target.value)
+              }
               options={periodOptions}
             />
           </div>
@@ -81,6 +103,14 @@ function TransactionsPage() {
           </Button>
         </div>
       </div>
+
+      {transactionsError && (
+        <Card className="border-red-200 bg-red-50">
+          <p className="text-sm text-red-700">
+            {transactionsError}
+          </p>
+        </Card>
+      )}
 
       <TransactionSummary summary={summary} />
 
@@ -100,6 +130,7 @@ function TransactionsPage() {
       <TransactionList
         transactions={transactions}
         accounts={accounts}
+        onUpdateStatus={handleUpdateTransactionStatus}
       />
 
       <TransactionModal
@@ -110,7 +141,7 @@ function TransactionsPage() {
         onSubmit={handleCreateTransaction}
       />
     </div>
-  )
+  );
 }
 
-export default TransactionsPage
+export default TransactionsPage;
