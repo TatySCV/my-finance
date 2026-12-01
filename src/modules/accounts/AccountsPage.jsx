@@ -21,7 +21,6 @@ import Modal from '../../components/ui/Modal'
 import { useFinance } from '../../contexts/FinanceContext'
 import { formatCurrency } from '../transactions/utils/transactionUtils'
 
-import CreditCardsSection from './components/CreditCardsSection'
 import AccountMovements from './components/AccountMovements'
 import AccountForm from './components/AccountForm'
 
@@ -394,7 +393,6 @@ function AccountsPage() {
         )}
       </Modal>
 
-      <CreditCardsSection />
     </div>
   )
 }

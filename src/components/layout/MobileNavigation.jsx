@@ -1,18 +1,15 @@
+
 import { NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   ArrowLeftRight,
   Wallet,
-  ChartNoAxesCombined,
-  Menu,
 } from 'lucide-react'
 
 const mobileItems = [
   { label: 'Inicio', path: '/', icon: LayoutDashboard },
   { label: 'Movimientos', path: '/movimientos', icon: ArrowLeftRight },
   { label: 'Cuentas', path: '/cuentas', icon: Wallet },
-  { label: 'Presupuesto', path: '/presupuesto', icon: ChartNoAxesCombined },
-  { label: 'Más', path: '/mas', icon: Menu },
 ]
 
 function MobileNavigation() {
@@ -23,7 +20,7 @@ function MobileNavigation() {
       px-2 pb-[max(env(safe-area-inset-bottom),8px)] pt-2
       lg:hidden
     ">
-      <div className="grid grid-cols-5">
+      <div className="grid grid-cols-3">
         {mobileItems.map((item) => {
           const Icon = item.icon
 
