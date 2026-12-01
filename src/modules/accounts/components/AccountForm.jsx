@@ -24,6 +24,7 @@ function AccountForm({
   })
 
   const [errors, setErrors] = useState({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -39,21 +40,33 @@ function AccountForm({
     }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
+    if (isSubmitting) return
+
     const newErrors = {}
+    const balance = Number(formData.initialBalance)
 
     if (!formData.name.trim()) {
       newErrors.name = 'Ingresa un nombre para la cuenta.'
     }
 
     if (
-      formData.initialBalance === '' ||
-      Number(formData.initialBalance) < 0 ||
-      !Number.isFinite(Number(formData.initialBalance))
+      !accountTypeOptions.some(
+        (option) => option.value === formData.type
+      )
     ) {
-      newErrors.initialBalance = 'Ingresa un saldo inicial válido.'
+      newErrors.type = 'Selecciona un tipo de cuenta válido.'
+    }
+
+    if (
+      formData.initialBalance === '' ||
+      !Number.isSafeInteger(balance) ||
+      balance < 0
+    ) {
+      newErrors.initialBalance =
+        'Ingresa un saldo inicial válido, sin decimales.'
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -61,11 +74,17 @@ function AccountForm({
       return
     }
 
-    onSubmit({
-      name: formData.name.trim(),
-      type: formData.type,
-      initialBalance: Number(formData.initialBalance),
-    })
+    setIsSubmitting(true)
+
+    try {
+      await onSubmit({
+        name: formData.name.trim(),
+        type: formData.type,
+        initialBalance: balance,
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -89,10 +108,16 @@ function AccountForm({
         required
       />
 
+      {errors.type && (
+        <p className="text-sm text-red-600">{errors.type}</p>
+      )}
+
       <Input
         label="Saldo inicial"
         name="initialBalance"
         type="number"
+        min="0"
+        step="1"
         placeholder="Ej. 250000"
         value={formData.initialBalance}
         onChange={handleChange}
@@ -111,12 +136,21 @@ function AccountForm({
           type="button"
           variant="outline"
           onClick={onCancel}
+          disabled={isSubmitting}
         >
           Cancelar
         </Button>
 
-        <Button type="submit" variant="primary">
-          {isEditing ? 'Guardar cambios' : 'Guardar cuenta'}
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? 'Guardando...'
+            : isEditing
+              ? 'Guardar cambios'
+              : 'Guardar cuenta'}
         </Button>
       </div>
     </form>

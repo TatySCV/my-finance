@@ -1,10 +1,17 @@
-import { useLocation } from 'react-router-dom'
-import { Bell, Search } from 'lucide-react'
+
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Bell, Search, LogOut } from 'lucide-react'
+
 import { navigationGroups } from '../../routes/navigation'
+import { useAuth } from '../../contexts/AuthContext'
+
 import IconButton from '../ui/IconButton'
 
 function Header() {
   const location = useLocation()
+  const navigate = useNavigate()
+
+  const { user, signOut } = useAuth()
 
   const currentItem = navigationGroups
     .flatMap((group) => group.items)
@@ -17,6 +24,16 @@ function Header() {
     day: 'numeric',
     month: 'long',
   }).format(new Date())
+
+  async function handleSignOut() {
+    try {
+      await signOut()
+      navigate('/login', { replace: true })
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error)
+      alert('No fue posible cerrar la sesión. Inténtalo nuevamente.')
+    }
+  }
 
   return (
     <header className="
@@ -45,9 +62,41 @@ function Header() {
           label="Notificaciones"
         />
 
-        <div className="ml-2 flex h-9 w-9 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">
+        <div className="ml-2 hidden max-w-44 text-right sm:block">
+          <p className="truncate text-xs font-semibold text-neutral-800">
+            {user?.email}
+          </p>
+
+          <p className="text-xs text-neutral-500">
+            Mi cuenta
+          </p>
+        </div>
+
+        <div className="
+          flex h-9 w-9 shrink-0 items-center justify-center
+          rounded-full bg-primary-100 text-sm font-bold
+          text-primary-700
+        ">
           MF
         </div>
+
+        <button
+          type="button"
+          onClick={handleSignOut}
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
+          className="
+            ml-1 flex items-center gap-2 rounded-xl
+            px-3 py-2 text-sm font-medium
+            text-neutral-500 transition
+            hover:bg-red-50 hover:text-red-600
+          "
+        >
+          <LogOut size={18} />
+          <span className="hidden md:inline">
+            Salir
+          </span>
+        </button>
       </div>
     </header>
   )

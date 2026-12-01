@@ -1,12 +1,15 @@
 
 import AppRouter from './routes/AppRouter'
+import { AuthProvider } from './contexts/AuthContext'
 import { FinanceProvider } from './contexts/FinanceContext'
 
 function App() {
   return (
-    <FinanceProvider>
-      <AppRouter />
-    </FinanceProvider>
+    <AuthProvider>
+      <FinanceProvider>
+        <AppRouter />
+      </FinanceProvider>
+    </AuthProvider>
   )
 }
 

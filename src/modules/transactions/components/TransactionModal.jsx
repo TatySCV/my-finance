@@ -1,6 +1,6 @@
 
-import Modal from '../../../components/ui/Modal'
-import TransactionForm from './TransactionForm'
+import Modal from "../../../components/ui/Modal";
+import TransactionForm from "./TransactionForm";
 
 function TransactionModal({
   isOpen,
@@ -9,11 +9,6 @@ function TransactionModal({
   categories,
   onSubmit,
 }) {
-  function handleSubmit(transaction) {
-    onSubmit(transaction)
-    onClose()
-  }
-
   return (
     <Modal
       isOpen={isOpen}
@@ -25,11 +20,11 @@ function TransactionModal({
       <TransactionForm
         accounts={accounts}
         categories={categories}
-        onSubmit={handleSubmit}
+        onSubmit={onSubmit}
         onCancel={onClose}
       />
     </Modal>
-  )
+  );
 }
 
-export default TransactionModal
+export default TransactionModal;

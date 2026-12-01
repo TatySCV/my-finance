@@ -1,49 +1,91 @@
 
-import { useMemo } from 'react'
-
-import { dashboardMockData } from '../data/dashboardMockData'
-import { useFinance } from '../../../contexts/FinanceContext'
+import { useMemo } from "react";
+import { useFinance } from "../../../contexts/FinanceContext";
 
 function useDashboardData(selectedPeriod) {
   const {
     accounts,
     transactions,
-  } = useFinance()
+    allocations,
+    loadingAccounts,
+    loadingTransactions,
+    loadingAllocations,
+    accountsError,
+    transactionsError,
+    allocationsError,
+  } = useFinance();
 
-  const allocations = dashboardMockData.allocations
-
-  const totalBalance = accounts.reduce(
-    (total, account) => total + account.balance,
-    0
-  )
+  const totalBalance = useMemo(() => {
+    return accounts.reduce(
+      (total, account) => total + Number(account.balance || 0),
+      0
+    );
+  }, [accounts]);
 
   const monthlyTransactions = useMemo(() => {
-    return transactions.filter((transaction) =>
-      transaction.date.startsWith(selectedPeriod) &&
-      transaction.status === 'confirmed'
-    )
-  }, [selectedPeriod, transactions])
+    if (!selectedPeriod) return [];
 
-  const totalIncome = monthlyTransactions
-    .filter((transaction) => transaction.type === 'income')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+    return transactions.filter(
+      (transaction) =>
+        transaction.date?.startsWith(selectedPeriod) &&
+        transaction.status === "confirmed"
+    );
+  }, [selectedPeriod, transactions]);
 
-  const totalExpenses = monthlyTransactions
-    .filter((transaction) => transaction.type === 'expense')
-    .reduce((total, transaction) => total + transaction.amount, 0)
+  const totalIncome = useMemo(() => {
+    return monthlyTransactions
+      .filter((transaction) => transaction.type === "income")
+      .reduce(
+        (total, transaction) => total + Number(transaction.amount || 0),
+        0
+      );
+  }, [monthlyTransactions]);
 
-  const recentTransactions = [...monthlyTransactions]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 5)
+  const totalExpenses = useMemo(() => {
+    return monthlyTransactions
+      .filter((transaction) => transaction.type === "expense")
+      .reduce(
+        (total, transaction) => total + Number(transaction.amount || 0),
+        0
+      );
+  }, [monthlyTransactions]);
+
+  const monthlyBalance = totalIncome - totalExpenses;
+
+  const recentTransactions = useMemo(() => {
+    return [...monthlyTransactions]
+      .sort(
+        (a, b) =>
+          new Date(b.date).getTime() - new Date(a.date).getTime()
+      )
+      .slice(0, 5);
+  }, [monthlyTransactions]);
+
+  const loading =
+    loadingAccounts ||
+    loadingTransactions ||
+    loadingAllocations;
+
+  const error =
+    accountsError ||
+    transactionsError ||
+    allocationsError ||
+    "";
 
   return {
     totalBalance,
     totalIncome,
     totalExpenses,
+    monthlyBalance,
     recentTransactions,
     monthlyTransactions,
     allocations,
-  }
+    loading,
+    loadingAccounts,
+    loadingTransactions,
+    loadingAllocations,
+    error,
+  };
 }
 
-export default useDashboardData
+export default useDashboardData;

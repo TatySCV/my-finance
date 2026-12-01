@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+
 import {
   Wallet,
   TrendingUp,
@@ -33,6 +34,8 @@ function AccountsPage() {
     deleteAccount,
     deactivateAccount,
     reactivateAccount,
+    loadingAccounts,
+    accountsError,
   } = useFinance()
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -58,8 +61,11 @@ function AccountsPage() {
     )
   }
 
-  function handleAddAccount(accountData) {
-    addAccount(accountData)
+  async function handleAddAccount(accountData) {
+    const newAccount = await addAccount(accountData)
+
+    if (!newAccount) return
+
     setIsAddModalOpen(false)
   }
 
@@ -67,31 +73,35 @@ function AccountsPage() {
     setAccountToEdit(account)
   }
 
-  function handleUpdateAccount(accountData) {
-    updateAccount(accountToEdit.id, accountData)
+  async function handleUpdateAccount(accountData) {
+    if (!accountToEdit) return
+
+    const updatedAccount = await updateAccount(
+      accountToEdit.id,
+      accountData
+    )
+
+    if (!updatedAccount) return
 
     if (selectedAccount?.id === accountToEdit.id) {
-      setSelectedAccount({
-        ...selectedAccount,
-        ...accountData,
-      })
+      setSelectedAccount(updatedAccount)
     }
 
     setAccountToEdit(null)
   }
 
-  function handleDeleteAccount(account) {
+  async function handleDeleteAccount(account) {
     const confirmed = window.confirm(
       `¿Estás segura de que deseas eliminar la cuenta "${account.name}"?`
     )
 
     if (!confirmed) return
 
-    const deleted = deleteAccount(account.id)
+    const deleted = await deleteAccount(account.id)
 
     if (!deleted) {
       window.alert(
-        'No puedes eliminar esta cuenta porque tiene movimientos asociados. Puedes desactivarla para conservar su historial.'
+        'No puedes eliminar esta cuenta porque tiene movimientos asociados o no fue posible completar la operación. Puedes desactivarla para conservar su historial.'
       )
       return
     }
@@ -101,22 +111,30 @@ function AccountsPage() {
     }
   }
 
-  function handleDeactivateAccount(account) {
+  async function handleDeactivateAccount(account) {
     const confirmed = window.confirm(
       `¿Deseas desactivar la cuenta "${account.name}"? Se conservarán su saldo y sus movimientos, pero no debería utilizarse en nuevos registros.`
     )
 
     if (!confirmed) return
 
-    deactivateAccount(account.id)
+    const updated = await deactivateAccount(account.id)
+
+    if (!updated) return
 
     if (selectedAccount?.id === account.id) {
       setSelectedAccount(null)
     }
   }
 
-  function handleReactivateAccount(account) {
-    reactivateAccount(account.id)
+  async function handleReactivateAccount(account) {
+    const updated = await reactivateAccount(account.id)
+
+    if (!updated) return
+
+    if (selectedAccount?.id === account.id) {
+      setSelectedAccount(updated)
+    }
   }
 
   function renderAccountCard(account, isActive) {
@@ -152,7 +170,9 @@ function AccountsPage() {
                       ? 'Billetera digital'
                       : account.type === 'savings'
                         ? 'Cuenta de ahorro'
-                        : 'Cuenta bancaria'}
+                        : account.type === 'cash'
+                          ? 'Efectivo'
+                          : 'Cuenta bancaria'}
                   </p>
                 </div>
               </div>
@@ -240,7 +260,22 @@ function AccountsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Encabezado */}
+      {loadingAccounts && (
+        <Card>
+          <p className="text-center text-sm text-neutral-500">
+            Cargando tus cuentas...
+          </p>
+        </Card>
+      )}
+
+      {accountsError && (
+        <Card className="border-red-200 bg-red-50">
+          <p className="text-sm text-red-700">
+            {accountsError}
+          </p>
+        </Card>
+      )}
+
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900">
@@ -258,7 +293,6 @@ function AccountsPage() {
         </Button>
       </div>
 
-      {/* Saldo total */}
       <Card className="border-purple-100 bg-purple-50/50">
         <div className="flex items-center gap-3">
           <div className="rounded-xl bg-purple-100 p-3">
@@ -277,7 +311,6 @@ function AccountsPage() {
         </div>
       </Card>
 
-      {/* Cuentas activas */}
       <section>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-neutral-900">
@@ -289,23 +322,23 @@ function AccountsPage() {
           </Badge>
         </div>
 
-        {activeAccounts.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {activeAccounts.map((account) =>
-              renderAccountCard(account, true)
-            )}
-          </div>
-        ) : (
-          <Card>
-            <p className="text-center text-sm text-neutral-500">
-              No tienes cuentas activas.
-            </p>
-          </Card>
-        )}
+        {!loadingAccounts &&
+          (activeAccounts.length > 0 ? (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {activeAccounts.map((account) =>
+                renderAccountCard(account, true)
+              )}
+            </div>
+          ) : (
+            <Card>
+              <p className="text-center text-sm text-neutral-500">
+                No tienes cuentas activas.
+              </p>
+            </Card>
+          ))}
       </section>
 
-      {/* Cuentas inactivas */}
-      {inactiveAccounts.length > 0 && (
+      {!loadingAccounts && inactiveAccounts.length > 0 && (
         <section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-neutral-900">
@@ -325,7 +358,6 @@ function AccountsPage() {
         </section>
       )}
 
-      {/* Movimientos de la cuenta seleccionada */}
       {selectedAccount && (
         <AccountMovements
           account={selectedAccount}
@@ -333,7 +365,6 @@ function AccountsPage() {
         />
       )}
 
-      {/* Modal para agregar cuenta */}
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -346,7 +377,6 @@ function AccountsPage() {
         />
       </Modal>
 
-      {/* Modal para editar cuenta */}
       <Modal
         isOpen={Boolean(accountToEdit)}
         onClose={() => setAccountToEdit(null)}
@@ -364,7 +394,6 @@ function AccountsPage() {
         )}
       </Modal>
 
-      {/* Sección de tarjetas de crédito */}
       <CreditCardsSection />
     </div>
   )

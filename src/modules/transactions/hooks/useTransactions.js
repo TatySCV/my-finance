@@ -15,6 +15,8 @@ function useTransactions() {
     transactions: allTransactions,
     addTransaction,
     accounts: financeAccounts,
+    loadingTransactions,
+    transactionsError,
   } = useFinance();
 
   const [period, setPeriod] = useState({
@@ -34,7 +36,7 @@ function useTransactions() {
     return getTransactionsByPeriod(
       allTransactions,
       period.year,
-      period.month,
+      period.month
     );
   }, [allTransactions, period]);
 
@@ -48,13 +50,12 @@ function useTransactions() {
     return sortTransactionsByDate(filtered);
   }, [periodTransactions, filters]);
 
-  // Entrega las cuentas activas con sus IDs y nombres
   const accounts = useMemo(
     () =>
       financeAccounts.filter(
-        (account) => account.status === "active",
+        (account) => account.status === "active"
       ),
-    [financeAccounts],
+    [financeAccounts]
   );
 
   const categories = useMemo(() => {
@@ -62,7 +63,7 @@ function useTransactions() {
       ...new Set(
         allTransactions
           .filter((item) => item.category)
-          .map((item) => item.category),
+          .map((item) => item.category)
       ),
     ];
   }, [allTransactions]);
@@ -84,8 +85,8 @@ function useTransactions() {
     });
   }
 
-  function handleAddTransaction(transaction) {
-    const newTransaction = addTransaction(transaction);
+  async function handleAddTransaction(transaction) {
+    const newTransaction = await addTransaction(transaction);
 
     if (!newTransaction) {
       return false;
@@ -113,6 +114,8 @@ function useTransactions() {
     summary,
     accounts,
     categories,
+    loadingTransactions,
+    transactionsError,
     addTransaction: handleAddTransaction,
   };
 }

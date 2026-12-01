@@ -1,8 +1,12 @@
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
+
 import AppLayout from '../layouts/AppLayout'
 import DashboardPage from '../modules/dashboard/DashboardPage'
 import TransactionsPage from '../modules/transactions/TransactionsPage'
 import AccountsPage from '../modules/accounts/AccountsPage'
+import WelcomePage from '../modules/auth/WelcomePage'
+import ProtectedRoute from '../components/auth/ProtectedRoute'
 
 function PlaceholderPage({ title }) {
   return (
@@ -10,6 +14,7 @@ function PlaceholderPage({ title }) {
       <h1 className="text-2xl font-bold text-neutral-900">
         {title}
       </h1>
+
       <p className="mt-2 text-sm text-neutral-500">
         Este módulo se encuentra en desarrollo.
       </p>
@@ -21,59 +26,69 @@ function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout />}>
-          <Route index element={<DashboardPage />} />
 
-          <Route
-            path="movimientos"
-            element={<TransactionsPage title="Movimientos" />}
-          />
+        {/* Acceso público */}
+        <Route path="/login" element={<WelcomePage />} />
 
-          <Route
-            path="cuentas"
-            element={<AccountsPage />}
-          />
+        {/* Módulos privados */}
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route index element={<DashboardPage />} />
 
-          <Route
-            path="presupuesto"
-            element={<PlaceholderPage title="Presupuesto" />}
-          />
+            <Route
+              path="movimientos"
+              element={<TransactionsPage />}
+            />
 
-          <Route
-            path="distribucion"
-            element={<PlaceholderPage title="Distribución" />}
-          />
+            <Route
+              path="cuentas"
+              element={<AccountsPage />}
+            />
 
-          <Route
-            path="ahorros"
-            element={<PlaceholderPage title="Ahorros y metas" />}
-          />
+            <Route
+              path="presupuesto"
+              element={<PlaceholderPage title="Presupuesto" />}
+            />
 
-          <Route
-            path="creditos"
-            element={<PlaceholderPage title="Créditos" />}
-          />
+            <Route
+              path="distribucion"
+              element={<PlaceholderPage title="Distribución" />}
+            />
 
-          <Route
-            path="deudas"
-            element={<PlaceholderPage title="Deudas" />}
-          />
+            <Route
+              path="ahorros"
+              element={<PlaceholderPage title="Ahorros y metas" />}
+            />
 
-          <Route
-            path="informes"
-            element={<PlaceholderPage title="Informes" />}
-          />
+            <Route
+              path="creditos"
+              element={<PlaceholderPage title="Créditos" />}
+            />
 
-          <Route
-            path="configuracion"
-            element={<PlaceholderPage title="Configuración" />}
-          />
+            <Route
+              path="deudas"
+              element={<PlaceholderPage title="Deudas" />}
+            />
 
-          <Route
-            path="mas"
-            element={<PlaceholderPage title="Más módulos" />}
-          />
+            <Route
+              path="informes"
+              element={<PlaceholderPage title="Informes" />}
+            />
+
+            <Route
+              path="configuracion"
+              element={<PlaceholderPage title="Configuración" />}
+            />
+
+            <Route
+              path="mas"
+              element={<PlaceholderPage title="Más módulos" />}
+            />
+          </Route>
         </Route>
+
+        <Route path="*" element={<WelcomePage />} />
+
       </Routes>
     </BrowserRouter>
   )
